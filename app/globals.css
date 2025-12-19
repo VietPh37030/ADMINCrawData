@@ -4,11 +4,41 @@
 
 :root {
   --foreground: 255, 255, 255;
-  --background: 10, 10, 10;
+  --background: 15, 15, 15;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 body {
   color: rgb(var(--foreground));
   background: rgb(var(--background));
   min-height: 100vh;
+}
+
+/* Smooth transitions */
+button,
+a,
+div[class*="cursor-pointer"] {
+  transition: all 0.15s ease;
 }
