@@ -10,6 +10,7 @@ import StatsChart from '@/components/StatsChart';
 import GenresTable from '@/components/GenresTable';
 import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff } from 'lucide-react';
 import { useRealtimeData } from '@/hooks/useRealtimeData';
+import ChapterReader from '@/components/ChapterReader';
 
 interface Chapter {
     id: string;
@@ -39,6 +40,13 @@ interface SchedulerStatus {
     auto_enabled: boolean;
     is_crawling: boolean;
     current_story: string;
+    current_story_title: string;
+    progress: {
+        current_chapter: number;
+        total_chapters: number;
+        percent: number;
+        status: 'idle' | 'crawling_list' | 'crawling_story' | 'saving_chapters' | 'done';
+    };
     stats: {
         stories_crawled: number;
         chapters_saved: number;
@@ -68,6 +76,7 @@ export default function Dashboard() {
     const [storyChapters, setStoryChapters] = useState<Chapter[]>([]);
     const [loadingChapters, setLoadingChapters] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [readingChapterId, setReadingChapterId] = useState<string | null>(null);
 
     // Convert realtime stories to local format
     const allStories: Story[] = realtimeStories.map(s => ({
@@ -311,10 +320,35 @@ export default function Dashboard() {
                                             )}
                                         </div>
 
-                                        {scheduler?.current_story && (
-                                            <div className="p-3 bg-yellow-900/30 border border-yellow-600/50 rounded-lg text-sm">
-                                                <span className="text-yellow-400">Đang crawl: </span>
-                                                <span className="font-mono">{scheduler.current_story}</span>
+                                        {/* Progress Panel */}
+                                        {scheduler?.is_crawling && scheduler.current_story && (
+                                            <div className="p-4 bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-500/30 rounded-lg space-y-3">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-blue-400 font-medium">🔄 Đang crawl:</span>
+                                                    <Badge variant="secondary">
+                                                        {scheduler.progress?.status === 'crawling_story' ? 'Phân tích' :
+                                                            scheduler.progress?.status === 'saving_chapters' ? 'Lưu chapters' :
+                                                                scheduler.progress?.status === 'done' ? 'Hoàn tất' : 'Đang xử lý'}
+                                                    </Badge>
+                                                </div>
+
+                                                <div className="text-white font-bold truncate">
+                                                    {scheduler.current_story_title || scheduler.current_story}
+                                                </div>
+
+                                                {/* Progress Bar */}
+                                                <div className="space-y-1">
+                                                    <div className="flex justify-between text-xs text-white/60">
+                                                        <span>Chương {scheduler.progress?.current_chapter || 0} / {scheduler.progress?.total_chapters || 0}</span>
+                                                        <span className="font-bold text-green-400">{scheduler.progress?.percent || 0}%</span>
+                                                    </div>
+                                                    <div className="w-full h-3 bg-black/40 rounded-full overflow-hidden">
+                                                        <div
+                                                            className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-300 ease-out"
+                                                            style={{ width: `${scheduler.progress?.percent || 0}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
                                             </div>
                                         )}
                                     </CardContent>
@@ -449,7 +483,8 @@ export default function Dashboard() {
                                                     {storyChapters.map((ch, idx) => (
                                                         <div
                                                             key={ch.id || idx}
-                                                            className="flex gap-2 py-1.5 px-2 rounded hover:bg-white/5 text-xs"
+                                                            onClick={() => setReadingChapterId(ch.id)}
+                                                            className="flex gap-2 py-1.5 px-2 rounded hover:bg-white/10 text-xs cursor-pointer transition-colors"
                                                         >
                                                             <Badge variant="outline" className="flex-shrink-0">
                                                                 Ch.{ch.chapter_number}
@@ -486,6 +521,16 @@ export default function Dashboard() {
                     </Tabs>
                 </div>
             </main>
+
+            {/* Chapter Reader Modal */}
+            {readingChapterId && selectedStory && (
+                <ChapterReader
+                    chapterId={readingChapterId}
+                    storyTitle={selectedStory.title}
+                    onClose={() => setReadingChapterId(null)}
+                    backendUrl={BACKEND_URL}
+                />
+            )}
         </div>
     );
 }
