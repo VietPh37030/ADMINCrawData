@@ -1,8 +1,8 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
 // Supabase configuration
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pivmjqnyvbephnditrvq.supabase.co'
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jkztbrvdcceqibaanmed.supabase.co'
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImprenRicnZkY2NlcWliYWFubWVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYxMjE3ODQsImV4cCI6MjA4MTY5Nzc4NH0.Thfk0sfJ-PT09qYv6EqfPhAVKqxSX9MNbKr3ryShH0I'
 
 // Create client only if key is available (prevents build-time errors)
 let supabase: SupabaseClient | null = null

@@ -11,6 +11,7 @@ import GenresTable from '@/components/GenresTable';
 import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff } from 'lucide-react';
 import { useRealtimeData } from '@/hooks/useRealtimeData';
 import ChapterReader from '@/components/ChapterReader';
+import ApiDocs from '@/components/ApiDocs';
 
 interface Chapter {
     id: string;
@@ -78,38 +79,54 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(false);
     const [readingChapterId, setReadingChapterId] = useState<string | null>(null);
 
-    // Convert realtime stories to local format
-    const allStories: Story[] = realtimeStories.map(s => ({
-        id: s.id,
-        title: s.title,
-        author: s.author || '',
-        total_chapters: s.total_chapters,
-        status: s.status,
-        cover_url: s.cover_url || undefined,
-        genres: s.genres,
-        created_at: s.created_at,
-    }));
+    // Convert realtime stories to local format OR use fallback
+    const [apiStories, setApiStories] = useState<Story[]>([]);
 
-    // Only fetch scheduler status (this still needs polling for crawler state)
-    const fetchSchedulerStatus = useCallback(async () => {
+    // Use realtime stories if available, otherwise use API fallback
+    const allStories: Story[] = realtimeStories.length > 0
+        ? realtimeStories.map(s => ({
+            id: s.id,
+            title: s.title,
+            author: s.author || '',
+            total_chapters: s.total_chapters,
+            status: s.status,
+            cover_url: s.cover_url || undefined,
+            genres: s.genres,
+            created_at: s.created_at,
+        }))
+        : apiStories;
+
+    // Fetch scheduler status AND stories from API (fallback for when Supabase not configured)
+    const fetchData = useCallback(async () => {
         try {
-            const res = await fetch(`${BACKEND_URL}/api/v1/scheduler/status`);
-            if (res.ok) {
-                setScheduler(await res.json());
+            const [schedulerRes, storiesRes] = await Promise.all([
+                fetch(`${BACKEND_URL}/api/v1/scheduler/status`),
+                fetch(`${BACKEND_URL}/api/v1/novels?limit=100`),
+            ]);
+
+            if (schedulerRes.ok) {
+                setScheduler(await schedulerRes.json());
                 setServerOnline(true);
             }
+
+            // Always fetch stories from API as fallback
+            if (storiesRes.ok) {
+                const data = await storiesRes.json();
+                setApiStories(data.data || []);
+            }
+
             setLastUpdated(new Date());
         } catch (e) {
             setServerOnline(false);
         }
     }, []);
 
-    // Auto refresh scheduler status only (data comes from realtime)
+    // Auto refresh
     useEffect(() => {
-        fetchSchedulerStatus();
-        const interval = setInterval(fetchSchedulerStatus, 3000);
+        fetchData();
+        const interval = setInterval(fetchData, 3000);
         return () => clearInterval(interval);
-    }, [fetchSchedulerStatus]);
+    }, [fetchData]);
 
 
     // Fetch chapters when story is selected
@@ -278,6 +295,7 @@ export default function Dashboard() {
                             <TabsTrigger value="controls">⚙️ Điều Khiển</TabsTrigger>
                             <TabsTrigger value="story">📖 Chi Tiết Truyện</TabsTrigger>
                             <TabsTrigger value="stats">📈 Thống Kê</TabsTrigger>
+                            <TabsTrigger value="docs">📑 Tài Liệu API</TabsTrigger>
                         </TabsList>
 
                         {/* Tab: Controls */}
@@ -517,6 +535,11 @@ export default function Dashboard() {
                         <TabsContent value="stats" className="flex-1 grid grid-cols-2 gap-4">
                             <StatsChart data={crawlStats} isLoading={false} />
                             <GenresTable data={genres} isLoading={false} />
+                        </TabsContent>
+
+                        {/* Tab: API Docs */}
+                        <TabsContent value="docs" className="flex-1 overflow-hidden">
+                            <ApiDocs />
                         </TabsContent>
                     </Tabs>
                 </div>
