@@ -133,7 +133,7 @@ export default function Dashboard() {
     const fetchChapters = useCallback(async (storyId: string) => {
         setLoadingChapters(true);
         try {
-            const res = await fetch(`${BACKEND_URL}/api/v1/novels/${storyId}/chapters?limit=200`);
+            const res = await fetch(`${BACKEND_URL}/api/v1/novels/${storyId}/chapters?limit=10000`);
             if (res.ok) {
                 const data = await res.json();
                 setStoryChapters(data.data || []);
