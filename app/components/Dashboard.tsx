@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StatsChart from '@/components/StatsChart';
 import GenresTable from '@/components/GenresTable';
-import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity } from 'lucide-react';
+import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff } from 'lucide-react';
+import { useRealtimeData } from '@/hooks/useRealtimeData';
 
 interface Chapter {
     id: string;
@@ -29,14 +30,6 @@ interface Story {
     created_at?: string;
 }
 
-interface Stats {
-    total_stories: number;
-    total_chapters: number;
-    completed_tasks: number;
-    processing_tasks: number;
-    recent_stories: Story[];
-}
-
 interface LogEntry {
     time: string;
     message: string;
@@ -54,26 +47,20 @@ interface SchedulerStatus {
     logs: LogEntry[];
 }
 
-interface CrawlStat {
-    date: string;
-    stories_crawled: number;
-    chapters_crawled: number;
-    content_fetched: number;
-    errors: number;
-}
-
-interface Genre {
-    id: string;
-    name: string;
-    slug: string;
-    story_count: number;
-}
-
 const BACKEND_URL = "https://crawldataapi.onrender.com";
 
 export default function Dashboard() {
-    const [stats, setStats] = useState<Stats | null>(null);
-    const [allStories, setAllStories] = useState<Story[]>([]);
+    // Supabase Realtime data (no polling needed!)
+    const {
+        stories: realtimeStories,
+        crawlStats,
+        genres,
+        isConnected,
+        totalStories,
+        totalChapters,
+        fetchChaptersForStory
+    } = useRealtimeData();
+
     const [scheduler, setScheduler] = useState<SchedulerStatus | null>(null);
     const [serverOnline, setServerOnline] = useState(true);
     const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
@@ -81,28 +68,26 @@ export default function Dashboard() {
     const [storyChapters, setStoryChapters] = useState<Chapter[]>([]);
     const [loadingChapters, setLoadingChapters] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [crawlStats, setCrawlStats] = useState<CrawlStat[]>([]);
-    const [genres, setGenres] = useState<Genre[]>([]);
 
-    // Fetch all data
-    const fetchData = useCallback(async () => {
+    // Convert realtime stories to local format
+    const allStories: Story[] = realtimeStories.map(s => ({
+        id: s.id,
+        title: s.title,
+        author: s.author || '',
+        total_chapters: s.total_chapters,
+        status: s.status,
+        cover_url: s.cover_url || undefined,
+        genres: s.genres,
+        created_at: s.created_at,
+    }));
+
+    // Only fetch scheduler status (this still needs polling for crawler state)
+    const fetchSchedulerStatus = useCallback(async () => {
         try {
-            const [statsRes, schedulerRes, storiesRes] = await Promise.all([
-                fetch(`${BACKEND_URL}/admin/stats`),
-                fetch(`${BACKEND_URL}/api/v1/scheduler/status`),
-                fetch(`${BACKEND_URL}/api/v1/novels?limit=100`),
-            ]);
-
-            if (statsRes.ok) {
-                setStats(await statsRes.json());
+            const res = await fetch(`${BACKEND_URL}/api/v1/scheduler/status`);
+            if (res.ok) {
+                setScheduler(await res.json());
                 setServerOnline(true);
-            }
-            if (schedulerRes.ok) {
-                setScheduler(await schedulerRes.json());
-            }
-            if (storiesRes.ok) {
-                const data = await storiesRes.json();
-                setAllStories(data.data || []);
             }
             setLastUpdated(new Date());
         } catch (e) {
@@ -110,12 +95,13 @@ export default function Dashboard() {
         }
     }, []);
 
-    // Auto refresh
+    // Auto refresh scheduler status only (data comes from realtime)
     useEffect(() => {
-        fetchData();
-        const interval = setInterval(fetchData, 3000);
+        fetchSchedulerStatus();
+        const interval = setInterval(fetchSchedulerStatus, 3000);
         return () => clearInterval(interval);
-    }, [fetchData]);
+    }, [fetchSchedulerStatus]);
+
 
     // Fetch chapters when story is selected
     const fetchChapters = useCallback(async (storyId: string) => {
@@ -139,12 +125,11 @@ export default function Dashboard() {
         fetchChapters(story.id);
     };
 
-    // Actions
     const toggleAuto = async () => {
         setLoading(true);
         const endpoint = scheduler?.auto_enabled ? 'stop' : 'start';
         await fetch(`${BACKEND_URL}/api/v1/scheduler/auto/${endpoint}`, { method: 'POST' });
-        await fetchData();
+        await fetchSchedulerStatus();
         setLoading(false);
     };
 
@@ -155,14 +140,14 @@ export default function Dashboard() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ categories: ["hot", "new", "completed"], max_pages: 5 })
         });
-        await fetchData();
+        await fetchSchedulerStatus();
         setLoading(false);
     };
 
     const stopCrawl = async () => {
         setLoading(true);
         await fetch(`${BACKEND_URL}/api/v1/scheduler/auto/stop`, { method: 'POST' });
-        await fetchData();
+        await fetchSchedulerStatus();
         setLoading(false);
     };
 
@@ -231,7 +216,7 @@ export default function Dashboard() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-white/50">Truyện</p>
-                                    <p className="text-2xl font-bold">{stats?.total_stories || 0}</p>
+                                    <p className="text-2xl font-bold">{totalStories}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -244,7 +229,7 @@ export default function Dashboard() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-white/50">Chương</p>
-                                    <p className="text-2xl font-bold">{stats?.total_chapters || 0}</p>
+                                    <p className="text-2xl font-bold">{totalChapters}</p>
                                 </div>
                             </div>
                         </CardContent>
