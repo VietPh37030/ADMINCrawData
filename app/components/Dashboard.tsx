@@ -11,6 +11,7 @@ import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity
 import { useRealtimeData } from '@/hooks/useRealtimeData';
 import ChapterReader from '@/components/ChapterReader';
 import ApiDocs from '@/components/ApiDocs';
+import SystemMonitor from '@/components/SystemMonitor';
 
 interface Chapter {
     id: string;
@@ -298,6 +299,7 @@ export default function Dashboard() {
                             <TabsTrigger value="controls" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">⚙️ Cấu Hình</TabsTrigger>
                             <TabsTrigger value="story" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📖 Truyện Đã Chọn</TabsTrigger>
                             <TabsTrigger value="stats" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📈 Phân Tích</TabsTrigger>
+                            <TabsTrigger value="system" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">🖥️ Hệ Thống</TabsTrigger>
                             <TabsTrigger value="docs" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📑 API Core</TabsTrigger>
                         </TabsList>
 
@@ -588,6 +590,11 @@ export default function Dashboard() {
                                     <GenresTable data={genres} isLoading={false} />
                                 </section>
                             </div>
+                        </TabsContent>
+
+                        {/* Tab: System Monitor */}
+                        <TabsContent value="system" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <SystemMonitor backendUrl={BACKEND_URL} />
                         </TabsContent>
 
                         {/* Tab: API Docs */}
