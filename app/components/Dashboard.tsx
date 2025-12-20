@@ -345,33 +345,58 @@ export default function Dashboard() {
                                                 )}
                                             </div>
 
-                                            {/* Progress Panel */}
+                                            {/* Progress Panel - Clean Green Theme */}
                                             {scheduler?.is_crawling && scheduler.current_story && (
-                                                <div className="p-4 bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-500/30 rounded-lg space-y-3">
-                                                    <div className="flex justify-between items-center">
-                                                        <span className="text-blue-400 font-medium">🔄 Đang crawl:</span>
-                                                        <Badge variant="secondary">
-                                                            {scheduler.progress?.status === 'crawling_story' ? 'Phân tích' :
-                                                                scheduler.progress?.status === 'saving_chapters' ? 'Lưu chapters' :
-                                                                    scheduler.progress?.status === 'done' ? 'Hoàn tất' : 'Đang xử lý'}
-                                                        </Badge>
-                                                    </div>
-
-                                                    <div className="text-white font-bold truncate">
-                                                        {scheduler.current_story_title || scheduler.current_story}
-                                                    </div>
-
-                                                    {/* Progress Bar */}
-                                                    <div className="space-y-1">
-                                                        <div className="flex justify-between text-xs text-white/60">
-                                                            <span>Chương {scheduler.progress?.current_chapter || 0} / {scheduler.progress?.total_chapters || 0}</span>
-                                                            <span className="font-bold text-green-400">{scheduler.progress?.percent || 0}%</span>
+                                                <div className="p-4 bg-zinc-900 border border-green-500/30 rounded-lg space-y-4">
+                                                    {/* Header with loading spinner */}
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
+                                                        <div className="flex-1">
+                                                            <p className="text-xs text-green-400 uppercase tracking-wider font-medium">Đang Crawl</p>
+                                                            <p className="text-white font-bold text-lg truncate">
+                                                                {scheduler.current_story_title || scheduler.current_story}
+                                                            </p>
                                                         </div>
-                                                        <div className="w-full h-3 bg-black/40 rounded-full overflow-hidden">
+                                                        <div className="text-right">
+                                                            <p className="text-3xl font-black text-green-400">{scheduler.progress?.percent || 0}%</p>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Progress Bar - Single Green Color */}
+                                                    <div className="space-y-2">
+                                                        <div className="w-full h-4 bg-black rounded-full overflow-hidden">
                                                             <div
-                                                                className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-300 ease-out"
+                                                                className="h-full bg-green-500 rounded-full transition-all duration-500 ease-out relative"
                                                                 style={{ width: `${scheduler.progress?.percent || 0}%` }}
-                                                            />
+                                                            >
+                                                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse" />
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between text-sm">
+                                                            <span className="text-white/60">
+                                                                Chương {scheduler.progress?.current_chapter || 0} / {scheduler.progress?.total_chapters || 0}
+                                                            </span>
+                                                            <span className="text-green-400 font-medium">
+                                                                {scheduler.progress?.status === 'saving_chapters' ? '📝 Đang lưu...' :
+                                                                    scheduler.progress?.status === 'crawling_story' ? '🔍 Đang phân tích...' :
+                                                                        scheduler.progress?.status === 'done' ? '✅ Hoàn tất!' : '⏳ Đang xử lý...'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Stats Row */}
+                                                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
+                                                        <div className="text-center">
+                                                            <p className="text-2xl font-bold text-white">{scheduler.stats?.stories_crawled || 0}</p>
+                                                            <p className="text-xs text-white/50">Truyện</p>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <p className="text-2xl font-bold text-green-400">{scheduler.stats?.chapters_saved || 0}</p>
+                                                            <p className="text-xs text-white/50">Chapters Saved</p>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <p className="text-2xl font-bold text-red-400">{scheduler.stats?.errors || 0}</p>
+                                                            <p className="text-xs text-white/50">Lỗi</p>
                                                         </div>
                                                     </div>
                                                 </div>
