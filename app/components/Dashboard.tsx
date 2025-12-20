@@ -101,7 +101,7 @@ export default function Dashboard() {
         try {
             const [schedulerRes, storiesRes] = await Promise.all([
                 fetch(`${BACKEND_URL}/api/v1/scheduler/status`),
-                fetch(`${BACKEND_URL}/api/v1/novels?limit=100`),
+                fetch(`${BACKEND_URL}/api/v1/novels?limit=20`),
             ]);
 
             if (schedulerRes.ok) {
@@ -178,10 +178,10 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="h-screen flex bg-black text-white overflow-hidden">
+        <div className="min-h-screen md:h-screen flex flex-col md:flex-row bg-black text-white overflow-hidden">
 
-            {/* Sidebar - Stories List */}
-            <aside className="w-72 border-r border-white/20 flex flex-col bg-zinc-950 shrink-0">
+            {/* Sidebar - Stories List (Hidden on Mobile) */}
+            <aside className="hidden md:flex w-72 border-r border-white/20 flex-col bg-zinc-950 shrink-0">
                 <div className="p-4 border-b border-white/10">
                     <h2 className="font-bold text-lg flex items-center gap-2">
                         <BookOpen className="w-5 h-5" />
@@ -216,13 +216,13 @@ export default function Dashboard() {
             <main className="flex-1 flex flex-col overflow-hidden">
 
                 {/* Header */}
-                <header className="px-6 py-4 border-b border-white/10 flex justify-between items-center bg-black shrink-0">
+                <header className="px-4 md:px-6 py-3 md:py-4 border-b border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 bg-black shrink-0">
                     <div>
-                        <h1 className="text-2xl font-black tracking-tighter uppercase flex items-center gap-3">
-                            <div className="w-8 h-8 bg-white flex items-center justify-center">
-                                <Activity className="w-5 h-5 text-black" />
+                        <h1 className="text-lg md:text-2xl font-black tracking-tighter uppercase flex items-center gap-2 md:gap-3">
+                            <div className="w-6 h-6 md:w-8 md:h-8 bg-white flex items-center justify-center">
+                                <Activity className="w-4 h-4 md:w-5 md:h-5 text-black" />
                             </div>
-                            Crawler.Admin
+                            <span className="hidden sm:inline">Crawler.</span>Admin
                         </h1>
                     </div>
                     <div className="flex items-center gap-6">
@@ -237,8 +237,8 @@ export default function Dashboard() {
                     </div>
                 </header>
 
-                {/* Stats Cards */}
-                <div className="px-4 py-2 border-b border-white/20 grid grid-cols-4 gap-2 shrink-0">
+                {/* Stats Cards - 2 cols on mobile, 4 on desktop */}
+                <div className="px-3 md:px-4 py-2 border-b border-white/20 grid grid-cols-2 md:grid-cols-4 gap-2 shrink-0">
                     <Card>
                         <CardContent className="p-3">
                             <div className="flex items-center gap-3">
@@ -293,20 +293,21 @@ export default function Dashboard() {
                     </Card>
                 </div>
                 {/* Main Content Area - Expansive and Scrollable */}
-                <div className="flex-1 overflow-y-auto px-6 py-4 bg-zinc-950">
+                <div className="flex-1 overflow-y-auto px-3 md:px-6 py-4 bg-zinc-950">
                     <Tabs defaultValue="controls" className="w-full">
-                        <TabsList className="bg-white/5 border border-white/10 p-1 mb-8 rounded-none">
-                            <TabsTrigger value="controls" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">⚙️ Cấu Hình</TabsTrigger>
-                            <TabsTrigger value="story" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📖 Truyện Đã Chọn</TabsTrigger>
-                            <TabsTrigger value="stats" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📈 Phân Tích</TabsTrigger>
-                            <TabsTrigger value="system" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">🖥️ Hệ Thống</TabsTrigger>
-                            <TabsTrigger value="docs" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-8 py-2 font-bold uppercase text-xs tracking-widest transition-all">📑 API Core</TabsTrigger>
+                        {/* Tabs - Scrollable on mobile */}
+                        <TabsList className="bg-white/5 border border-white/10 p-1 mb-4 md:mb-8 rounded-none overflow-x-auto flex w-full">
+                            <TabsTrigger value="controls" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-3 md:px-8 py-2 font-bold uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap">⚙️ <span className="hidden sm:inline">Cấu Hình</span></TabsTrigger>
+                            <TabsTrigger value="story" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-3 md:px-8 py-2 font-bold uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap hidden md:flex">📖 Truyện</TabsTrigger>
+                            <TabsTrigger value="stats" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-3 md:px-8 py-2 font-bold uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap hidden md:flex">📈 <span className="hidden md:inline">Phân Tích</span></TabsTrigger>
+                            <TabsTrigger value="system" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-3 md:px-8 py-2 font-bold uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap">🖥️ <span className="hidden sm:inline">Hệ Thống</span></TabsTrigger>
+                            <TabsTrigger value="docs" className="data-[state=active]:bg-white data-[state=active]:text-black rounded-none px-3 md:px-8 py-2 font-bold uppercase text-[10px] md:text-xs tracking-widest transition-all whitespace-nowrap hidden md:flex">📑 API</TabsTrigger>
                         </TabsList>
 
                         {/* Tab: Controls */}
-                        <TabsContent value="controls" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                <div className="w-1/2 flex flex-col gap-4">
+                        <TabsContent value="controls" className="space-y-4 md:space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
+                                <div className="w-full md:w-1/2 flex flex-col gap-4">
                                     {/* Control Buttons */}
                                     <Card>
                                         <CardHeader>
