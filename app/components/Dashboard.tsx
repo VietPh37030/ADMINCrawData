@@ -155,7 +155,7 @@ export default function Dashboard() {
         setLoading(true);
         const endpoint = scheduler?.auto_enabled ? 'stop' : 'start';
         await fetch(`${BACKEND_URL}/api/v1/scheduler/auto/${endpoint}`, { method: 'POST' });
-        await fetchSchedulerStatus();
+        await fetchData();
         setLoading(false);
     };
 
@@ -166,14 +166,14 @@ export default function Dashboard() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ categories: ["hot", "new", "completed"], max_pages: 5 })
         });
-        await fetchSchedulerStatus();
+        await fetchData();
         setLoading(false);
     };
 
     const stopCrawl = async () => {
         setLoading(true);
         await fetch(`${BACKEND_URL}/api/v1/scheduler/auto/stop`, { method: 'POST' });
-        await fetchSchedulerStatus();
+        await fetchData();
         setLoading(false);
     };
 
