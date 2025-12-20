@@ -271,8 +271,8 @@ export default function Dashboard() {
                                     <Zap className="w-5 h-5 text-green-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-white/50">Đã Crawl</p>
-                                    <p className="text-2xl font-bold text-green-400">{scheduler?.stats?.stories_crawled || 0}</p>
+                                    <p className="text-xs text-white/50">Session Saved</p>
+                                    <p className="text-2xl font-bold text-green-400">{scheduler?.stats?.chapters_saved || 0}</p>
                                 </div>
                             </div>
                         </CardContent>
