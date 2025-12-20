@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import StatsChart from '@/components/StatsChart';
+import CrawlStatsChart from '@/components/CrawlStatsChart';
 import GenresTable from '@/components/GenresTable';
 import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff } from 'lucide-react';
 import { useRealtimeData } from '@/hooks/useRealtimeData';
@@ -533,7 +533,7 @@ export default function Dashboard() {
 
                         {/* Tab: Stats */}
                         <TabsContent value="stats" className="flex-1 grid grid-cols-2 gap-4">
-                            <StatsChart data={crawlStats} isLoading={false} />
+                            <CrawlStatsChart data={crawlStats} isLoading={false} />
                             <GenresTable data={genres} isLoading={false} />
                         </TabsContent>
 
