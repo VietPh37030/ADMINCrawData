@@ -2,6 +2,13 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { format } from 'date-fns';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import StatsChart from '@/components/StatsChart';
+import GenresTable from '@/components/GenresTable';
+import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity } from 'lucide-react';
 
 interface Chapter {
     id: string;
@@ -47,6 +54,21 @@ interface SchedulerStatus {
     logs: LogEntry[];
 }
 
+interface CrawlStat {
+    date: string;
+    stories_crawled: number;
+    chapters_crawled: number;
+    content_fetched: number;
+    errors: number;
+}
+
+interface Genre {
+    id: string;
+    name: string;
+    slug: string;
+    story_count: number;
+}
+
 const BACKEND_URL = "https://crawldataapi.onrender.com";
 
 export default function Dashboard() {
@@ -59,7 +81,8 @@ export default function Dashboard() {
     const [storyChapters, setStoryChapters] = useState<Chapter[]>([]);
     const [loadingChapters, setLoadingChapters] = useState(false);
     const [loading, setLoading] = useState(false);
-
+    const [crawlStats, setCrawlStats] = useState<CrawlStat[]>([]);
+    const [genres, setGenres] = useState<Genre[]>([]);
 
     // Fetch all data
     const fetchData = useCallback(async () => {
@@ -90,7 +113,7 @@ export default function Dashboard() {
     // Auto refresh
     useEffect(() => {
         fetchData();
-        const interval = setInterval(fetchData, 2000); // 2s cho mượt
+        const interval = setInterval(fetchData, 3000);
         return () => clearInterval(interval);
     }, [fetchData]);
 
@@ -144,13 +167,16 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="min-h-screen flex">
+        <div className="min-h-screen flex bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
 
             {/* Sidebar - Stories List */}
-            <aside className="w-80 border-r border-white/10 flex flex-col">
+            <aside className="w-80 border-r border-white/10 flex flex-col bg-black/20">
                 <div className="p-4 border-b border-white/10">
-                    <h2 className="font-bold text-lg">📚 Danh Sách Truyện</h2>
-                    <p className="text-xs text-white/50">{allStories.length} truyện</p>
+                    <h2 className="font-bold text-lg flex items-center gap-2">
+                        <BookOpen className="w-5 h-5" />
+                        Danh Sách Truyện
+                    </h2>
+                    <p className="text-xs text-white/50 mt-1">{allStories.length} truyện</p>
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     {allStories.map(story => (
@@ -163,7 +189,9 @@ export default function Dashboard() {
                             <div className="font-medium text-sm truncate">{story.title}</div>
                             <div className="flex justify-between text-xs text-white/50 mt-1">
                                 <span>{story.author || 'Không rõ'}</span>
-                                <span className="text-green-400">{story.total_chapters} chương</span>
+                                <Badge variant={story.status === 'Full' ? 'success' : 'warning'} className="text-[10px]">
+                                    {story.total_chapters} ch
+                                </Badge>
                             </div>
                         </div>
                     ))}
@@ -177,200 +205,302 @@ export default function Dashboard() {
             <main className="flex-1 flex flex-col">
 
                 {/* Header */}
-                <header className="p-4 border-b border-white/10 flex justify-between items-center">
+                <header className="p-4 border-b border-white/10 flex justify-between items-center bg-black/20">
                     <div>
-                        <h1 className="text-xl font-bold">📊 Crawler Dashboard</h1>
-                        <p className="text-xs text-white/50">Cập nhật: {format(lastUpdated, 'HH:mm:ss')}</p>
+                        <h1 className="text-xl font-bold flex items-center gap-2">
+                            <Activity className="w-6 h-6 text-green-400" />
+                            Crawler Dashboard
+                        </h1>
+                        <p className="text-xs text-white/50 flex items-center gap-1 mt-1">
+                            <RefreshCw className="w-3 h-3" />
+                            Cập nhật: {format(lastUpdated, 'HH:mm:ss')}
+                        </p>
                     </div>
-                    <div className={`px-3 py-1 rounded text-xs font-mono ${serverOnline ? 'bg-green-900 text-green-400' : 'bg-red-900 text-red-400'
-                        }`}>
+                    <Badge variant={serverOnline ? 'success' : 'destructive'}>
                         {serverOnline ? '● ONLINE' : '● OFFLINE'}
-                    </div>
+                    </Badge>
                 </header>
 
-                {/* Stats Bar */}
+                {/* Stats Cards */}
                 <div className="p-4 border-b border-white/10 grid grid-cols-4 gap-3">
-                    <StatBox label="Truyện" value={stats?.total_stories || 0} />
-                    <StatBox label="Chương" value={stats?.total_chapters || 0} />
-                    <StatBox label="Đã crawl" value={scheduler?.stats?.stories_crawled || 0} color="green" />
-                    <StatBox label="Lỗi" value={scheduler?.stats?.errors || 0} color="red" />
+                    <Card>
+                        <CardContent className="p-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-blue-500/20">
+                                    <BookOpen className="w-5 h-5 text-blue-400" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50">Truyện</p>
+                                    <p className="text-2xl font-bold">{stats?.total_stories || 0}</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="p-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-purple-500/20">
+                                    <Database className="w-5 h-5 text-purple-400" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50">Chương</p>
+                                    <p className="text-2xl font-bold">{stats?.total_chapters || 0}</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="p-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-green-500/20">
+                                    <Zap className="w-5 h-5 text-green-400" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50">Đã Crawl</p>
+                                    <p className="text-2xl font-bold text-green-400">{scheduler?.stats?.stories_crawled || 0}</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="p-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-red-500/20">
+                                    <AlertCircle className="w-5 h-5 text-red-400" />
+                                </div>
+                                <div>
+                                    <p className="text-xs text-white/50">Lỗi</p>
+                                    <p className="text-2xl font-bold text-red-400">{scheduler?.stats?.errors || 0}</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
                 </div>
 
-                {/* Content Area */}
-                <div className="flex-1 flex overflow-hidden">
+                {/* Content Area with Tabs */}
+                <div className="flex-1 p-4 overflow-hidden">
+                    <Tabs defaultValue="controls" className="h-full flex flex-col">
+                        <TabsList className="mb-4">
+                            <TabsTrigger value="controls">⚙️ Điều Khiển</TabsTrigger>
+                            <TabsTrigger value="story">📖 Chi Tiết Truyện</TabsTrigger>
+                            <TabsTrigger value="stats">📈 Thống Kê</TabsTrigger>
+                        </TabsList>
 
-                    {/* Left: Controls + Logs */}
-                    <div className="w-1/2 p-4 border-r border-white/10 flex flex-col gap-4">
+                        {/* Tab: Controls */}
+                        <TabsContent value="controls" className="flex-1 flex gap-4">
+                            <div className="w-1/2 flex flex-col gap-4">
+                                {/* Control Buttons */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Điều Khiển Crawler</CardTitle>
+                                        <CardDescription>Bật/tắt auto-crawl hoặc chạy thủ công</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3">
+                                        <div className="flex gap-2">
+                                            <Button
+                                                onClick={toggleAuto}
+                                                disabled={loading}
+                                                variant={scheduler?.auto_enabled ? 'destructive' : 'success'}
+                                                className="flex-1"
+                                            >
+                                                Auto: {scheduler?.auto_enabled ? 'TẮT' : 'BẬT'}
+                                            </Button>
 
-                        {/* Controls */}
-                        <div className="bg-white/5 rounded-lg p-4">
-                            <h3 className="font-bold mb-3">⚙️ Điều Khiển</h3>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={toggleAuto}
-                                    disabled={loading}
-                                    className={`flex-1 py-2 rounded font-medium text-sm ${scheduler?.auto_enabled
-                                        ? 'bg-red-600 hover:bg-red-700'
-                                        : 'bg-green-600 hover:bg-green-700'
-                                        } disabled:opacity-50`}
-                                >
-                                    Auto: {scheduler?.auto_enabled ? 'TẮT' : 'BẬT'}
-                                </button>
+                                            {scheduler?.is_crawling ? (
+                                                <Button
+                                                    onClick={stopCrawl}
+                                                    disabled={loading}
+                                                    variant="destructive"
+                                                    className="flex-1"
+                                                >
+                                                    <Square className="w-4 h-4 mr-2" /> DỪNG
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    onClick={startCrawl}
+                                                    disabled={loading}
+                                                    className="flex-1"
+                                                >
+                                                    <Play className="w-4 h-4 mr-2" /> CRAWL
+                                                </Button>
+                                            )}
+                                        </div>
 
-                                {scheduler?.is_crawling ? (
-                                    <button
-                                        onClick={stopCrawl}
-                                        disabled={loading}
-                                        className="flex-1 py-2 rounded font-medium text-sm bg-red-600 hover:bg-red-700 disabled:opacity-50"
-                                    >
-                                        ⏹ DỪNG
-                                    </button>
-                                ) : (
-                                    <button
-                                        onClick={startCrawl}
-                                        disabled={loading}
-                                        className="flex-1 py-2 rounded font-medium text-sm bg-white text-black hover:bg-gray-200 disabled:opacity-50"
-                                    >
-                                        ▶ CRAWL
-                                    </button>
-                                )}
+                                        {scheduler?.current_story && (
+                                            <div className="p-3 bg-yellow-900/30 border border-yellow-600/50 rounded-lg text-sm">
+                                                <span className="text-yellow-400">Đang crawl: </span>
+                                                <span className="font-mono">{scheduler.current_story}</span>
+                                            </div>
+                                        )}
+                                    </CardContent>
+                                </Card>
+
+                                {/* Status */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Trạng Thái</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="grid grid-cols-3 gap-2 text-center">
+                                            <div className="p-2 bg-white/5 rounded">
+                                                <p className="text-xs text-white/50">Auto</p>
+                                                <Badge variant={scheduler?.auto_enabled ? 'success' : 'secondary'}>
+                                                    {scheduler?.auto_enabled ? 'ON' : 'OFF'}
+                                                </Badge>
+                                            </div>
+                                            <div className="p-2 bg-white/5 rounded">
+                                                <p className="text-xs text-white/50">Crawling</p>
+                                                <Badge variant={scheduler?.is_crawling ? 'warning' : 'secondary'}>
+                                                    {scheduler?.is_crawling ? 'YES' : 'NO'}
+                                                </Badge>
+                                            </div>
+                                            <div className="p-2 bg-white/5 rounded">
+                                                <p className="text-xs text-white/50">Chapters Saved</p>
+                                                <p className="text-lg font-bold text-green-400">
+                                                    {scheduler?.stats?.chapters_saved || 0}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
                             </div>
 
-                            {scheduler?.current_story && (
-                                <div className="mt-3 p-2 bg-yellow-900/30 border border-yellow-600/50 rounded text-sm">
-                                    <span className="text-yellow-400">Đang crawl: </span>
-                                    <span className="font-mono">{scheduler.current_story}</span>
+                            {/* Realtime Log */}
+                            <Card className="w-1/2 flex flex-col">
+                                <CardHeader>
+                                    <CardTitle>📜 Log Realtime</CardTitle>
+                                    <CardDescription>Cập nhật tự động mỗi 3 giây</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex-1 overflow-hidden">
+                                    <div className="h-full overflow-y-auto font-mono text-xs space-y-1 bg-black/30 rounded-lg p-3">
+                                        {scheduler?.logs?.length ? (
+                                            [...scheduler.logs].reverse().map((log, i) => (
+                                                <div key={i} className={`flex gap-2 ${log.message.includes('❌') ? 'text-red-400' :
+                                                    log.message.includes('✅') ? 'text-green-400' :
+                                                        log.message.includes('⚠️') ? 'text-yellow-400' : 'text-white/70'
+                                                    }`}>
+                                                    <span className="text-white/30 flex-shrink-0">{log.time}</span>
+                                                    <span>{log.message}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-white/30 text-center py-4">Chưa có log</div>
+                                        )}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </TabsContent>
+
+                        {/* Tab: Story Detail */}
+                        <TabsContent value="story" className="flex-1 overflow-y-auto">
+                            {selectedStory ? (
+                                <div className="grid grid-cols-2 gap-4">
+                                    {/* Story Info */}
+                                    <Card>
+                                        <CardHeader>
+                                            <div className="flex gap-4">
+                                                {selectedStory.cover_url && (
+                                                    <img
+                                                        src={selectedStory.cover_url}
+                                                        alt={selectedStory.title}
+                                                        className="w-20 h-28 object-cover rounded-lg"
+                                                        onError={(e) => (e.currentTarget.style.display = 'none')}
+                                                    />
+                                                )}
+                                                <div>
+                                                    <CardTitle className="text-lg">{selectedStory.title}</CardTitle>
+                                                    <CardDescription>Tác giả: {selectedStory.author || 'Không rõ'}</CardDescription>
+                                                    <div className="mt-2">
+                                                        <Badge variant={selectedStory.status === 'Full' ? 'success' : 'warning'}>
+                                                            {selectedStory.status}
+                                                        </Badge>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="space-y-3">
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <div className="bg-white/5 p-3 rounded-lg">
+                                                    <p className="text-xs text-white/50">Tổng chương</p>
+                                                    <p className="text-2xl font-bold text-green-400">{selectedStory.total_chapters}</p>
+                                                </div>
+                                                <div className="bg-white/5 p-3 rounded-lg">
+                                                    <p className="text-xs text-white/50">Đã lưu DB</p>
+                                                    <p className="text-2xl font-bold text-blue-400">{storyChapters.length}</p>
+                                                </div>
+                                            </div>
+                                            <div className="bg-white/5 p-3 rounded-lg">
+                                                <p className="text-xs text-white/50 mb-1">Thể loại</p>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {selectedStory.genres?.map((g, i) => (
+                                                        <Badge key={i} variant="secondary" className="text-xs">{g}</Badge>
+                                                    )) || <span className="text-white/30">Không rõ</span>}
+                                                </div>
+                                            </div>
+                                            <div className="bg-white/5 p-3 rounded-lg">
+                                                <p className="text-xs text-white/50 mb-1">ID</p>
+                                                <code className="text-xs font-mono break-all">{selectedStory.id}</code>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+
+                                    {/* Chapter List */}
+                                    <Card className="flex flex-col">
+                                        <CardHeader>
+                                            <CardTitle className="flex justify-between">
+                                                <span>📖 Danh Sách Chương</span>
+                                                <Badge variant="secondary">
+                                                    {loadingChapters ? '...' : `${storyChapters.length} chương`}
+                                                </Badge>
+                                            </CardTitle>
+                                        </CardHeader>
+                                        <CardContent className="flex-1 overflow-hidden">
+                                            {loadingChapters ? (
+                                                <div className="h-full flex items-center justify-center text-white/30">
+                                                    <div className="animate-pulse">⏳ Đang tải chapters...</div>
+                                                </div>
+                                            ) : storyChapters.length > 0 ? (
+                                                <div className="h-64 overflow-y-auto space-y-1">
+                                                    {storyChapters.map((ch, idx) => (
+                                                        <div
+                                                            key={ch.id || idx}
+                                                            className="flex gap-2 py-1.5 px-2 rounded hover:bg-white/5 text-xs"
+                                                        >
+                                                            <Badge variant="outline" className="flex-shrink-0">
+                                                                Ch.{ch.chapter_number}
+                                                            </Badge>
+                                                            <span className="text-white/70 truncate">
+                                                                {ch.title || `Chương ${ch.chapter_number}`}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="h-full flex items-center justify-center text-white/30 text-sm">
+                                                    Chưa có chương nào được lưu
+                                                </div>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-white/30">
+                                    <div className="text-center">
+                                        <div className="text-4xl mb-2">👈</div>
+                                        <p>Chọn truyện từ sidebar để xem chi tiết</p>
+                                    </div>
                                 </div>
                             )}
-                        </div>
+                        </TabsContent>
 
-                        {/* Realtime Log */}
-                        <div className="flex-1 bg-black/50 rounded-lg p-3 overflow-hidden flex flex-col">
-                            <h3 className="font-bold mb-2 text-sm">📜 Log Realtime</h3>
-                            <div className="flex-1 overflow-y-auto font-mono text-xs space-y-1">
-                                {scheduler?.logs?.length ? (
-                                    [...scheduler.logs].reverse().map((log, i) => (
-                                        <div key={i} className={`flex gap-2 ${log.message.includes('❌') ? 'text-red-400' :
-                                            log.message.includes('✅') ? 'text-green-400' : 'text-white/70'
-                                            }`}>
-                                            <span className="text-white/30">{log.time}</span>
-                                            <span>{log.message}</span>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="text-white/30 text-center py-4">Chưa có log</div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right: Story Detail */}
-                    <div className="w-1/2 p-4 overflow-y-auto">
-                        {selectedStory ? (
-                            <div className="space-y-4">
-                                <div className="flex gap-4">
-                                    {selectedStory.cover_url && (
-                                        <img
-                                            src={selectedStory.cover_url}
-                                            alt={selectedStory.title}
-                                            className="w-24 h-32 object-cover rounded"
-                                            onError={(e) => (e.currentTarget.style.display = 'none')}
-                                        />
-                                    )}
-                                    <div className="flex-1">
-                                        <h2 className="text-xl font-bold">{selectedStory.title}</h2>
-                                        <p className="text-white/60 text-sm mt-1">Tác giả: {selectedStory.author || 'Không rõ'}</p>
-                                        <div className="flex gap-2 mt-2">
-                                            <span className={`px-2 py-1 rounded text-xs ${selectedStory.status === 'Full' ? 'bg-green-900 text-green-400' : 'bg-yellow-900 text-yellow-400'
-                                                }`}>
-                                                {selectedStory.status}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-white/5 p-3 rounded">
-                                        <div className="text-white/50 text-xs">Tổng số chương</div>
-                                        <div className="text-2xl font-bold text-green-400">{selectedStory.total_chapters}</div>
-                                    </div>
-                                    <div className="bg-white/5 p-3 rounded">
-                                        <div className="text-white/50 text-xs">Đã lưu trong DB</div>
-                                        <div className="text-2xl font-bold text-blue-400">{storyChapters.length}</div>
-                                    </div>
-                                </div>
-
-                                <div className="bg-white/5 p-3 rounded">
-                                    <div className="text-white/50 text-xs">Thể loại</div>
-                                    <div className="text-sm mt-1">{selectedStory.genres?.join(', ') || 'Không rõ'}</div>
-                                </div>
-
-                                {/* Chapters List */}
-                                <div className="bg-black/30 rounded-lg p-3">
-                                    <div className="flex justify-between items-center mb-3">
-                                        <h3 className="font-bold text-sm">📖 Danh Sách Chương</h3>
-                                        <span className="text-xs text-white/50">
-                                            {loadingChapters ? 'Đang tải...' : `${storyChapters.length} chương`}
-                                        </span>
-                                    </div>
-
-                                    {loadingChapters ? (
-                                        <div className="text-center py-4 text-white/30">
-                                            <div className="animate-pulse">⏳ Đang tải chapters...</div>
-                                        </div>
-                                    ) : storyChapters.length > 0 ? (
-                                        <div className="max-h-60 overflow-y-auto space-y-1">
-                                            {storyChapters.map((ch, idx) => (
-                                                <div
-                                                    key={ch.id || idx}
-                                                    className="flex gap-2 py-1 px-2 rounded hover:bg-white/5 text-xs"
-                                                >
-                                                    <span className="text-green-400 w-16 flex-shrink-0">
-                                                        Ch.{ch.chapter_number}
-                                                    </span>
-                                                    <span className="text-white/70 truncate">
-                                                        {ch.title || `Chương ${ch.chapter_number}`}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center py-4 text-white/30 text-sm">
-                                            Chưa có chương nào được lưu
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="bg-white/5 p-3 rounded">
-                                    <div className="text-white/50 text-xs mb-1">ID</div>
-                                    <code className="text-xs font-mono break-all">{selectedStory.id}</code>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="h-full flex items-center justify-center text-white/30">
-                                <div className="text-center">
-                                    <div className="text-4xl mb-2">👈</div>
-                                    <p>Chọn truyện để xem chi tiết</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                        {/* Tab: Stats */}
+                        <TabsContent value="stats" className="flex-1 grid grid-cols-2 gap-4">
+                            <StatsChart data={crawlStats} isLoading={false} />
+                            <GenresTable data={genres} isLoading={false} />
+                        </TabsContent>
+                    </Tabs>
                 </div>
             </main>
-        </div>
-    );
-}
-
-function StatBox({ label, value, color }: { label: string; value: number; color?: 'green' | 'red' }) {
-    return (
-        <div className={`p-3 rounded border ${color === 'green' ? 'border-green-600/50 bg-green-900/20' :
-            color === 'red' ? 'border-red-600/50 bg-red-900/20' :
-                'border-white/10 bg-white/5'
-            }`}>
-            <div className="text-xs text-white/50">{label}</div>
-            <div className={`text-xl font-bold font-mono ${color === 'green' ? 'text-green-400' :
-                color === 'red' ? 'text-red-400' : ''
-                }`}>{value.toLocaleString()}</div>
         </div>
     );
 }
