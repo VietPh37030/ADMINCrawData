@@ -232,7 +232,7 @@ export default function Dashboard() {
                         </div>
                         <div className="h-8 w-[1px] bg-white/10"></div>
                         <Badge variant={serverOnline ? 'success' : 'destructive'} className="rounded-none px-3 py-1 font-bold uppercase tracking-tight">
-                            {serverOnline ? 'System Online' : 'System Offline'}
+                            {serverOnline ? 'Hệ Thống Hoạt Động' : 'Hệ Thống Ngoại Tuyến'}
                         </Badge>
                     </div>
                 </header>
@@ -272,7 +272,7 @@ export default function Dashboard() {
                                     <Zap className="w-5 h-5 text-green-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-white/50">Session Saved</p>
+                                    <p className="text-xs text-white/50">Phiên Đã Lưu</p>
                                     <p className="text-2xl font-bold text-green-400">{scheduler?.stats?.chapters_saved || 0}</p>
                                 </div>
                             </div>
@@ -394,7 +394,7 @@ export default function Dashboard() {
                                                         </div>
                                                         <div className="text-center">
                                                             <p className="text-2xl font-bold text-green-400">{scheduler.stats?.chapters_saved || 0}</p>
-                                                            <p className="text-xs text-white/50">Chapters Saved</p>
+                                                            <p className="text-xs text-white/50">Chương Đã Lưu</p>
                                                         </div>
                                                         <div className="text-center">
                                                             <p className="text-2xl font-bold text-red-400">{scheduler.stats?.errors || 0}</p>
@@ -420,13 +420,13 @@ export default function Dashboard() {
                                                     </Badge>
                                                 </div>
                                                 <div className="p-2 bg-white/5 rounded">
-                                                    <p className="text-xs text-white/50">Crawling</p>
+                                                    <p className="text-xs text-white/50">Đang Crawl</p>
                                                     <Badge variant={scheduler?.is_crawling ? 'warning' : 'secondary'}>
-                                                        {scheduler?.is_crawling ? 'YES' : 'NO'}
+                                                        {scheduler?.is_crawling ? 'CÓ' : 'KHÔNG'}
                                                     </Badge>
                                                 </div>
                                                 <div className="p-2 bg-white/5 rounded">
-                                                    <p className="text-xs text-white/50">Chapters Saved</p>
+                                                    <p className="text-xs text-white/50">Chương Đã Lưu</p>
                                                     <p className="text-lg font-bold text-green-400">
                                                         {scheduler?.stats?.chapters_saved || 0}
                                                     </p>

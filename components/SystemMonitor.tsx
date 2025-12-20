@@ -108,10 +108,10 @@ function RingChart({
 // Status Badge Component
 function StatusBadge({ status }: { status: string }) {
     const config = {
-        healthy: { icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/20', label: 'HEALTHY' },
-        warning: { icon: AlertTriangle, color: 'text-yellow-400', bg: 'bg-yellow-500/20', label: 'WARNING' },
-        critical: { icon: XCircle, color: 'text-red-400', bg: 'bg-red-500/20', label: 'CRITICAL' },
-    }[status] || { icon: Activity, color: 'text-gray-400', bg: 'bg-gray-500/20', label: 'UNKNOWN' };
+        healthy: { icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/20', label: 'HOẠT ĐỘNG' },
+        warning: { icon: AlertTriangle, color: 'text-yellow-400', bg: 'bg-yellow-500/20', label: 'CẢNH BÁO' },
+        critical: { icon: XCircle, color: 'text-red-400', bg: 'bg-red-500/20', label: 'NGUY HIỂM' },
+    }[status] || { icon: Activity, color: 'text-gray-400', bg: 'bg-gray-500/20', label: 'KHÔNG RÕ' };
 
     const Icon = config.icon;
 
@@ -353,7 +353,7 @@ export default function SystemMonitor({ backendUrl }: SystemMonitorProps) {
                 <GlassCard className="p-5">
                     <h3 className="text-sm font-bold text-white/60 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <Zap className="w-4 h-4" />
-                        Services Status
+                        Trạng Thái Dịch Vụ
                     </h3>
                     <div className="space-y-1">
                         <ServiceStatus
@@ -385,13 +385,13 @@ export default function SystemMonitor({ backendUrl }: SystemMonitorProps) {
                 <GlassCard className="p-5">
                     <h3 className="text-sm font-bold text-white/60 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <Cpu className="w-4 h-4" />
-                        Resource Allocation
+                        Phân Bổ Tài Nguyên
                     </h3>
                     <div className="space-y-4">
                         {/* DB Progress Bar */}
                         <div>
                             <div className="flex justify-between text-xs mb-1">
-                                <span className="text-white/60">Database</span>
+                                <span className="text-white/60">Cơ Sở Dữ Liệu</span>
                                 <span className="text-cyan-400 font-mono">{db.estimated_mb.toFixed(1)} / {db.limit_mb} MB</span>
                             </div>
                             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
@@ -405,7 +405,7 @@ export default function SystemMonitor({ backendUrl }: SystemMonitorProps) {
                         {/* Storage Progress Bar */}
                         <div>
                             <div className="flex justify-between text-xs mb-1">
-                                <span className="text-white/60">Storage</span>
+                                <span className="text-white/60">Bộ Nhớ Lưu Trữ</span>
                                 <span className="text-green-400 font-mono">{storage.estimated_mb.toFixed(1)} / {storage.limit_mb} MB</span>
                             </div>
                             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
@@ -419,7 +419,7 @@ export default function SystemMonitor({ backendUrl }: SystemMonitorProps) {
                         {/* Memory Progress Bar */}
                         <div>
                             <div className="flex justify-between text-xs mb-1">
-                                <span className="text-white/60">Memory</span>
+                                <span className="text-white/60">Bộ Nhớ RAM</span>
                                 <span className="text-purple-400 font-mono">{server.memory_percent}%</span>
                             </div>
                             <div className="h-2 bg-white/10 rounded-full overflow-hidden">
@@ -435,8 +435,8 @@ export default function SystemMonitor({ backendUrl }: SystemMonitorProps) {
 
             {/* Footer */}
             <div className="flex items-center justify-between text-xs text-white/30 px-2">
-                <span>Auto-refresh: 30s</span>
-                <span>Last update: {lastUpdate?.toLocaleTimeString() || 'Never'}</span>
+                <span>Tự cập nhật: 30 giây</span>
+                <span>Lần cuối: {lastUpdate?.toLocaleTimeString() || 'Chưa có'}</span>
             </div>
         </div>
     );
