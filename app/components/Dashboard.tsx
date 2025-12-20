@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import CrawlStatsChart from '@/components/CrawlStatsChart';
 import GenresTable from '@/components/GenresTable';
-import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff, Loader2 } from 'lucide-react';
+import { BookOpen, Database, AlertCircle, Play, Square, RefreshCw, Zap, Activity, Wifi, WifiOff, Loader2, Trash2 } from 'lucide-react';
 import { useRealtimeData } from '@/hooks/useRealtimeData';
 import ChapterReader from '@/components/ChapterReader';
 import ApiDocs from '@/components/ApiDocs';
@@ -174,6 +174,34 @@ export default function Dashboard() {
         setLoading(true);
         await fetch(`${BACKEND_URL}/api/v1/scheduler/auto/stop`, { method: 'POST' });
         await fetchData();
+        setLoading(false);
+    };
+
+    const clearAllData = async () => {
+        const confirmed = window.confirm(
+            '⚠️ CẢNH BÁO: XÓA TOÀN BỘ DATA!\n\n' +
+            'Bạn có chắc chắn muốn xóa:\n' +
+            '- Tất cả Truyện\n' +
+            '- Tất cả Chương\n' +
+            '- Tất cả Content trong Storage\n\n' +
+            'Hành động này KHÔNG THỂ HOÀN TÁC!'
+        );
+
+        if (!confirmed) return;
+
+        setLoading(true);
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/v1/crawler/clear-data`, { method: 'POST' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                alert(`✅ Đã xóa thành công!\n\n- ${data.details?.stories_deleted || 0} truyện\n- ${data.details?.chapters_deleted || 0} chương\n- ${data.details?.storage_files_cleared || 0} files`);
+                window.location.reload();
+            } else {
+                alert(`❌ Lỗi: ${data.detail || 'Không thể xóa data'}`);
+            }
+        } catch (e) {
+            alert('❌ Lỗi kết nối server!');
+        }
         setLoading(false);
     };
 
@@ -347,6 +375,17 @@ export default function Dashboard() {
                                                     </Button>
                                                 )}
                                             </div>
+
+                                            {/* Clear Data Button - Dangerous */}
+                                            <Button
+                                                onClick={clearAllData}
+                                                disabled={loading || scheduler?.is_crawling}
+                                                variant="outline"
+                                                className="w-full border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                                            >
+                                                <Trash2 className="w-4 h-4 mr-2" />
+                                                Xóa Toàn Bộ & Crawl Lại
+                                            </Button>
 
                                             {/* Progress Panel - Clean Green Theme */}
                                             {scheduler?.is_crawling && scheduler.current_story && (
