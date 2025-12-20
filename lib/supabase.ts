@@ -1,16 +1,39 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
 // Supabase configuration
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pivmjqnyvbephnditrvq.supabase.co'
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    realtime: {
-        params: {
-            eventsPerSecond: 10
+// Create client only if key is available (prevents build-time errors)
+let supabase: SupabaseClient | null = null
+
+if (supabaseAnonKey && typeof window !== 'undefined') {
+    supabase = createClient(supabaseUrl, supabaseAnonKey, {
+        realtime: {
+            params: {
+                eventsPerSecond: 10
+            }
         }
+    })
+}
+
+// Export a getter function that returns the client
+export function getSupabase(): SupabaseClient | null {
+    // Lazy initialization for client-side
+    if (!supabase && supabaseAnonKey && typeof window !== 'undefined') {
+        supabase = createClient(supabaseUrl, supabaseAnonKey, {
+            realtime: {
+                params: {
+                    eventsPerSecond: 10
+                }
+            }
+        })
     }
-})
+    return supabase
+}
+
+// Export for backward compatibility (may be null during SSR/build)
+export { supabase }
 
 // Types for database tables
 export type Story = {

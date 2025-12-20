@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from 'react';
-import { supabase, Story, Chapter, CrawlStat, Genre } from '@/lib/supabase';
+import { getSupabase, Story, Chapter, CrawlStat, Genre } from '@/lib/supabase';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
 interface UseRealtimeDataReturn {
@@ -26,6 +26,12 @@ export function useRealtimeData(): UseRealtimeDataReturn {
 
     // Fetch initial data
     const fetchInitialData = useCallback(async () => {
+        const supabase = getSupabase();
+        if (!supabase) {
+            console.log('Supabase not initialized, skipping fetch');
+            return;
+        }
+
         try {
             // Fetch stories
             const { data: storiesData, count: storiesCount } = await supabase
@@ -76,6 +82,9 @@ export function useRealtimeData(): UseRealtimeDataReturn {
 
     // Fetch chapters for a specific story
     const fetchChaptersForStory = useCallback(async (storyId: string): Promise<Chapter[]> => {
+        const supabase = getSupabase();
+        if (!supabase) return [];
+
         try {
             const { data } = await supabase
                 .from('chapters')
@@ -96,6 +105,12 @@ export function useRealtimeData(): UseRealtimeDataReturn {
 
     // Set up realtime subscriptions
     useEffect(() => {
+        const supabase = getSupabase();
+        if (!supabase) {
+            console.log('Supabase not available, realtime disabled');
+            return;
+        }
+
         fetchInitialData();
 
         let storiesChannel: RealtimeChannel;
